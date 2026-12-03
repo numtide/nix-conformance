@@ -190,9 +190,16 @@ resolution less so.
 and `relative-paths-lockfile.sh`, read with their lock as it is, and 11
 locks that must be refused (stale, incomplete, a `follows` cycle). The
 answer is output `result` as JSON. Relative inputs have no `narHash` or
-`lastModified`, so no fetcher op is needed. Writing
-a lock file is not tested. Its first run found that iets evaluated a stale lock and accepted an
+`lastModified`, so no fetcher op is needed. Its first run found that iets evaluated a stale lock and accepted an
 input with both a url and a `follows`.
+
+**Built: the write side and the local fetchers.** `flake/README.md` has
+the map of flake features and their cases. A case makes its inputs when
+it runs (a Git repository with fixed dates, an archive, a registry), so
+a `rev` and a `narHash` are facts in the answer. The operations are
+`flake-lock` (the lock file as JSON), `flake-unlocked` (lock in memory,
+then evaluate) and `eval` for `getFlake` and `fetchTree`. Not tested:
+the fetchers that need a network, and the `nix flake` commands.
 
 ### 8. Command-line results
 

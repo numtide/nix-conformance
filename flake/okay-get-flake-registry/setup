@@ -1,0 +1,4 @@
+. "$LIB"
+flake b "\"b\""
+repo b
+registry b "git+file://$PWD/b"

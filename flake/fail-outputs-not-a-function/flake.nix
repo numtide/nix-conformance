@@ -1,0 +1,3 @@
+{
+  outputs = { result = 1; };
+}

@@ -5,7 +5,8 @@
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (s: f nixpkgs.legacyPackages.${s});
-      tools = pkgs: with pkgs; [ bash coreutils findutils gnused ];
+      # git, tar, gzip and jq make the fixtures of flake/ (flake/ask)
+      tools = pkgs: with pkgs; [ bash coreutils findutils gnused git gnutar gzip jq ];
       build = pkgs: rec {
         wire-serve = pkgs.runCommandCC "wire-serve" { } ''
           mkdir -p $out/bin
@@ -14,7 +15,7 @@
         nix = pkgs.nixVersions.nix_2_36;
         oracles = pkgs.callPackage ./oracle { inherit nix; };
         mkAdapter = name: oracles: nix: pkgs.writeShellScriptBin name ''
-          export PATH=${oracles}/bin:${nix}/bin:$PATH
+          export PATH=${oracles}/bin:${nix}/bin:${pkgs.jq}/bin:$PATH
           exec ${pkgs.bash}/bin/bash ${./adapters/nix} "$@"
         '';
         # the reference: Nix 2.36.0 behind the adapter protocol of README.md

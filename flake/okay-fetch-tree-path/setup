@@ -1,0 +1,2 @@
+. "$LIB"
+mkdir b && echo data > b/file

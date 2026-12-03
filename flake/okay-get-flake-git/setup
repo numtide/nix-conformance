@@ -1,0 +1,6 @@
+. "$LIB"
+flake b "\"one\""
+repo b
+(cd b && g tag v1)
+flake b "\"two\""
+commit b two

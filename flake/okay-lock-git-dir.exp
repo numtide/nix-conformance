@@ -1,0 +1,1 @@
+{"nodes":{"b":{"locked":{"dir":"sub","lastModified":1000000000,"narHash":"sha256-aknCDwdWGPxevDJPKzL1L98XoI65K5WiF5QvOQNEl74=","ref":"refs/heads/main","rev":"ec2257e9b6c1a2802ce9e178e2d88558b9fcc9bf","revCount":1,"type":"git","url":"file:///work/b"},"original":{"dir":"sub","type":"git","url":"file:///work/b"}},"root":{"inputs":{"b":"b"}}},"root":"root","version":7}

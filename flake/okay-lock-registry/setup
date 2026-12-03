@@ -1,0 +1,6 @@
+. "$LIB"
+flake b "\"b\""
+repo b
+flake c "\"c\""
+repo c
+registry b "git+file://$PWD/b" c "git+file://$PWD/c"

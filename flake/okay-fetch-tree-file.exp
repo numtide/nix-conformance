@@ -1,0 +1,1 @@
+{ data = "data\n"; names = [ "narHash" "outPath" ]; narHash = "sha256-RCJ37DJg+G+SI5m0zPshU3sGVDGrhCq/TeBVi/rLRVY="; path = "/nix/store/1bkk5g2aa0vdvxnnbl86xw22j78sfp8p-source"; }

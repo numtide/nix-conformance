@@ -31,6 +31,26 @@ case $op in
   flake)
     scratch
     dir=$(realpath "$(dirname "$file")")
-    cd "$tmp" && nix eval --json --no-update-lock-file "path:$dir#result" ;;
+    cd "$tmp" && nix eval --json --no-update-lock-file --system x86_64-linux "path:$dir#${1:-result}" ;;
+  # a bare path, so that Nix looks for a Git repository around it
+  flake-unlocked)
+    scratch
+    dir=$(realpath "$(dirname "$file")")
+    cd "$tmp" && nix eval --json --no-write-lock-file "$dir#result" ;;
+  flake-lock)
+    need jq
+    scratch
+    dir=$(realpath "$(dirname "$file")")
+    flags=()
+    while [[ $# -gt 0 ]]; do
+      case $1 in
+        override-input) flags+=(--override-input "$2" "$3"); shift 3 ;;
+        *) exit 2 ;;
+      esac
+    done
+    # a flake without inputs gets no lock file
+    echo '{"nodes":{"root":{}},"root":"root","version":7}' > "$tmp/lock"
+    nix flake lock "${flags[@]}" --output-lock-file "$tmp/lock" "path:$dir" || exit 1
+    jq -cS . "$tmp/lock" ;;
   *) exit 3 ;;
 esac

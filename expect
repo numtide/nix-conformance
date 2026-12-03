@@ -17,11 +17,15 @@ find "${paths[@]}" -type f \( -name '*.nix' -o -name '*.nar' -o -name '*.drv' -o
     case $f in
       parse/*) op=parse ;; nar/*) op=nar ;; drv/*) op=drv ;;
       flake/*/*/*) continue ;;
-      flake/okay-*/flake.nix) op=flake exp=$(dirname "$f").exp ;;
+      flake/okay-*/flake.nix|flake/okay-*/expr.nix) op=flake exp=$(dirname "$f").exp ;;
       wire/*.op) op=wire exp=${f%.op}.exp ;;
       *) continue ;;
     esac
-    if [[ $op == wire ]]; then ask=(bash wire/ask "$adapter" "$f"); else ask=("$adapter" "$op" "$f"); fi
+    case $op in
+      wire) ask=(bash wire/ask "$adapter" "$f") ;;
+      flake) ask=(bash flake/ask "$adapter" "$f") ;;
+      *) ask=("$adapter" "$op" "$f") ;;
+    esac
     if ! "${ask[@]}" > "$exp" 2>/dev/null; then
       rm -f "$exp"
       echo "expect: the reference fails on $f; it is no case" >&2

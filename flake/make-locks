@@ -11,6 +11,8 @@ store=$(mktemp -d)
 trap 'chmod -R u+w "$store"; rm -rf "$store"' EXIT
 
 for d in okay-*/; do
+  # a case with a setup has no lock of its own, or makes it there
+  [[ -e $d/setup ]] && continue
   rm -f "$d/flake.lock"
   NIX_REMOTE="local?root=$store" "$nix" flake lock "path:$PWD/$d" 2> /dev/null
 done

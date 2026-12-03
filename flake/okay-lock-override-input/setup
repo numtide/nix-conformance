@@ -1,0 +1,4 @@
+. "$LIB"
+flake b "\"b\""
+flake c "\"c\""
+repo c
