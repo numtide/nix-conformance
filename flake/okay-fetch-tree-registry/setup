@@ -1,0 +1,4 @@
+. "$LIB"
+mkdir b && echo data > b/file
+repo b
+registry b "git+file://$PWD/b"

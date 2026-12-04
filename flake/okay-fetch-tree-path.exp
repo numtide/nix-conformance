@@ -1,0 +1,1 @@
+{ lastModified = 1; lastModifiedDate = "19700101000001"; names = [ "lastModified" "lastModifiedDate" "narHash" "outPath" ]; narHash = "sha256-Z45QmyeIACtiB1vh97OELVJHmHrj6CXRNiRsOlMb8WE="; path = "/nix/store/sxnw2wbwxsm8a6rzixhlxrc0qnwmmza6-source"; viaString = "sha256-Z45QmyeIACtiB1vh97OELVJHmHrj6CXRNiRsOlMb8WE="; }

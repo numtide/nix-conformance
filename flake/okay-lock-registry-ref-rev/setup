@@ -1,0 +1,8 @@
+. "$LIB"
+flake b "\"one\""
+repo b
+(cd b && g branch stable)
+flake b "\"two\""
+commit b two
+registry b "git+file://$PWD/b"
+sed -i "s|@rev@|$(cd b && g rev-parse stable)|" flake.nix

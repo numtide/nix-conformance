@@ -1,0 +1,4 @@
+. "$LIB"
+g init -q && g add flake.nix && g commit -q -m one
+echo staged > staged && g add staged
+echo untracked > untracked

@@ -1,0 +1,5 @@
+. "$LIB"
+flake b/sub "\"sub\""
+echo top > b/file
+repo b
+sed -i "s|@work@|$PWD|" flake.nix

@@ -110,6 +110,11 @@ is output `result` of that flake, evaluated in pure mode, as JSON. That
 is what `nix eval --json --no-update-lock-file path:DIR#result` prints,
 without whitespace and with attribute names sorted.
 
+With an argument, `flake FILE ATTR`, the answer is output `ATTR`, found
+as an installable is found: `packages.x86_64-linux.ATTR`, then
+`legacyPackages.x86_64-linux.ATTR`, then `ATTR`. A leading `.` takes
+`ATTR` as it is. The system is always `x86_64-linux`.
+
 The lock file is used as it is. A lock that Nix would have to change is
 an error: a stale or missing entry, a `follows` that leads nowhere, a
 cycle, an unknown version. The implementation must not relock or fetch
@@ -120,6 +125,42 @@ anything instead.
 
 A relative input's `outPath` is `…-source/./b` in Nix 2.36.0, with the
 `./`. No case depends on that string.
+
+### The other operations of `flake/`
+
+`flake/CASE/op` holds the operation and its arguments. Without it the
+operation is `flake`, or `eval` for a case that is `flake/CASE/expr.nix`.
+
+- `flake-unlocked FILE`: output `result` as JSON, as `flake` gives it,
+  but the implementation locks first, in memory: a missing or stale
+  entry is fetched. No lock file is written. `FILE`'s directory is given
+  as a path with no scheme, so a Git repository around it is the source:
+  `nix eval --json --no-write-lock-file DIR#result`.
+- `flake-lock FILE [ARG...]`: the lock file that `nix flake lock` writes
+  for the flake, as JSON without whitespace and with sorted names. The
+  lock beside `FILE`, if there is one, is the starting point. A flake
+  without inputs gives `{"nodes":{"root":{}},"root":"root","version":7}`.
+  `ARG`s: `override-input NAME REF` locks input `NAME` (a path such as
+  `b/c` for an input of an input) to `REF`.
+- `eval FILE [FLAG...]`, on `expr.nix`: as in `lang/`. The evaluation is
+  impure, and `FILE` finds its fixtures beside itself (`toString ./b`).
+
+A case with a `setup` script runs on a copy of its directory.
+`flake/ask` runs `setup` there first: it makes what a checkout cannot
+hold, such as a Git repository, an archive or a registry. Then every
+file gets the modification time 1, so a `path` input's `lastModified` is
+1. The answer names the copy `/work`, and so does an `ARG`.
+
+`setup` gives each commit the same author and date, so a `rev`, a
+`narHash` and a store path are the same on every host and are part of
+the answer.
+
+When the copy has a `registry.json`, the setting `flake-registry` in
+`NIX_CONFIG` names it. It is the only registry: `HOME` holds none.
+
+Every input is on this machine: a relative or absolute `path`, a
+`git+file:` repository, a `file:` URL of an archive or of a file. No
+case needs a network.
 
 ## `lang/`
 

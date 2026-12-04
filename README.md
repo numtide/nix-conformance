@@ -90,7 +90,9 @@ TEST_VAR=foo
 | `check FILE` | anything | 0 if the file parses and has no undefined variables |
 | `nar FILE` | `ok CONSUMED SHA256` or `error` | 0 |
 | `drv FILE` | `ok DRVPATH SHA256` or `error` | 0 |
-| `flake FILE` | output `result` of the flake as JSON | non-zero if locking or evaluation fails |
+| `flake FILE [ATTR]` | output `ATTR` (default `result`) of the flake as JSON, with the lock as it is | non-zero if the lock must change or evaluation fails |
+| `flake-unlocked FILE` | output `result` as JSON, after locking in memory | non-zero if locking or evaluation fails |
+| `flake-lock FILE [ARG...]` | the lock file of the flake as JSON | non-zero if locking fails |
 | `wire SOCKET OP ARG...` | the result of the client operation against the daemon at `SOCKET` | 0 |
 | `eval FILE FLAG...` | the value, as printed by `nix-instantiate --eval --strict` | non-zero on errors |
 | `eval-xml FILE FLAG...` | the value, as printed by `nix-instantiate --eval --strict --xml --no-location` | non-zero on errors |
@@ -135,7 +137,7 @@ answers to stdout. The format is described at the top of its source file in
 | `parse/` | parser inputs found by fuzzing | `FILE.exp` |
 | `nar/` | NARs found by fuzzing, and Nix's NAR test data in `nar/upstream/` | `FILE.exp` |
 | `drv/` | `.drv` files, see `drv/README.md` | `FILE.exp` |
-| `flake/` | flakes with relative inputs and a `flake.lock`, see `flake/README.md` | `CASE.exp` |
+| `flake/` | flakes: `flake.nix`, lock files, local fetchers, registries and `getFlake`, see `flake/README.md` | `CASE.exp` |
 | `wire/` | scripted daemons, see `wire/README.md` | `CASE.exp` |
 | `corpus/` | fuzz corpora: 3,665 Nix files and 258 NARs | none, use `--against` |
 | `nix-bugs/` | inputs where Nix 2.36.0 is wrong or differs between platforms | none, see `nix-bugs/README.md` |
@@ -164,16 +166,16 @@ test because their result depends on the platform (see
   instead.
 - `flake/`: add a directory `okay-NAME/` or `fail-NAME/` with a `flake.nix`
   that only has relative inputs. Generate the lock file with
-  `flake/make-locks`, then run `./expect`.
+  `flake/make-locks`, then run `./expect`. For another input type or
+  operation, add a `setup` and an `op` file (`flake/README.md`).
 - `wire/`: add a line to `wire/make-cases`, run it, then run `./expect`. If
   the reply crashes the Nix client, it belongs in `nix-bugs/daemon-client/`
   instead.
 
 `nix flake check` runs all tests against Nix 2.36.0.
 
-Not covered yet: anything that needs a writable store (`builtins.getFlake`,
-`builtins.storePath`, reading back `builtins.toFile`) and building
-derivations.
+Not covered yet: `builtins.storePath`, reading back `builtins.toFile`,
+fetchers that need a network, and building derivations.
 
 ## License
 

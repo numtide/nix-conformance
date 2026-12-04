@@ -1,0 +1,1 @@
+{"nodes":{"b":{"locked":{"lastModified":1,"narHash":"sha256-6HIpqfH/O9ZNXQ+r1c8I54k8cIVOfQh+ZftxR8pAPCs=","path":"/work/b","type":"path"},"original":{"path":"/work/b","type":"path"}},"root":{"inputs":{"b":"b"}}},"root":"root","version":7}

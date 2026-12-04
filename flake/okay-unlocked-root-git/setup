@@ -1,0 +1,3 @@
+. "$LIB"
+echo untracked > untracked
+g init -q && g add flake.nix tracked && g commit -q -m one

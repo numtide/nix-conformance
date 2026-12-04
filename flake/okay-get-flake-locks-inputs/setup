@@ -1,0 +1,9 @@
+. "$LIB"
+flake c "\"c\""
+repo c
+mkdir -p b && cat > b/flake.nix <<END
+{
+  outputs = { self, c }: { v = c.v; };
+}
+END
+registry c "git+file://$PWD/c"

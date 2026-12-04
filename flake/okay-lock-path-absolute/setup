@@ -1,0 +1,3 @@
+. "$LIB"
+flake b "\"b\""
+sed -i "s|@work@|$PWD|" flake.nix

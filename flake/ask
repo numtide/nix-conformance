@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# flake/ask ADAPTER flake/CASE/FILE: asks ADAPTER the operation of the case.
+# CASE/op holds `OP ARG...`; without it the operation is `flake`, or `eval`
+# for expr.nix, with the flags of CASE/expr.flags. A case with a `setup`, or with another operation than
+# `flake`, runs on a copy: `setup` makes what a checkout cannot hold (a Git
+# repository, an archive, a registry), every file gets the mtime 1, and the
+# answer names the copy `/work`. An ARG names it `/work` too.
+adapter=$1 file=$2
+lib=$(cd "$(dirname "$0")" && pwd)/lib.sh
+dir=$(dirname "$file") base=$(basename "$file")
+op=(flake)
+[[ $base == expr.nix ]] && op=(eval)
+[[ -e $dir/op ]] && read -r -a op < "$dir/op"
+if [[ ! -e $dir/setup && ${op[0]} == flake ]]; then
+  exec "$adapter" flake "$file" "${op[@]:1}"
+fi
+for tool in git tar gzip jq; do
+  command -v "$tool" > /dev/null || { echo "flake/ask: $tool is not on PATH" >&2; exit 3; }
+done
+tmp=$(mktemp -d) || exit 2
+trap 'chmod -R u+w "$tmp"; rm -rf "$tmp"' EXIT
+work=$(realpath "$tmp")/work
+cp -r "$dir" "$work" && chmod -R u+w "$work" || exit 2
+if [[ -e $work/setup ]]; then
+  (cd "$work" && LIB=$lib bash ./setup) > "$tmp/setup.log" 2>&1 < /dev/null ||
+    { cat "$tmp/setup.log" >&2; echo "flake/ask: setup of $dir failed" >&2; exit 2; }
+fi
+find "$work" -name .git -prune -o -exec touch -h -d @1 {} +
+if [[ -e $work/registry.json ]]; then
+  NIX_CONFIG+=$'\n'"flake-registry = $work/registry.json"
+fi
+args=("${op[@]:1}")
+# for `eval`, the flags of nix-instantiate, as in lang/
+[[ ${op[0]} == eval && -e $dir/${base%.nix}.flags ]] && read -r -a args < "$dir/${base%.nix}.flags"
+out=$("$adapter" "${op[0]}" "$work/$base" "${args[@]//\/work/$work}")
+code=$?
+printf '%s\n' "${out//$work//work}"
+exit $code

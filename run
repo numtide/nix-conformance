@@ -123,10 +123,10 @@ lang_case() { # file
   esac
 }
 
-flake_case() { # flake/CASE/flake.nix
+flake_case() { # flake/CASE/flake.nix or flake/CASE/expr.nix
   local f=$1 dir got code
   dir=$(dirname "$f")
-  got=$(ask "$adapter" flake "$f"); code=$?
+  got=$(ask bash flake/ask "$adapter" "$f"); code=$?
   [[ $got == SKIP ]] && { report skip "$dir" "" ""; return; }
   case $(basename "$dir") in
     okay-*) [[ $code == 0 && $got == "$(cat "$dir.exp")" ]] && report pass "$dir" || report fail "$dir" "$(cat "$dir.exp")" "$got (exit $code)" ;;
@@ -178,7 +178,7 @@ while IFS= read -r -d '' f; do
     lang/*/*) ;;
     lang/*.nix) lang_case "$f" ;;
     flake/*/*/*) ;;
-    flake/*/flake.nix) [[ -z $against ]] && flake_case "$f" ;;
+    flake/*/flake.nix|flake/*/expr.nix) [[ -z $against ]] && flake_case "$f" ;;
     wire/*.op) [[ -z $against ]] && wire_case "$f" ;;
     wire/*) ;;
     *.exp|*.md) ;;
