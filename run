@@ -5,7 +5,7 @@ set -uo pipefail
 
 usage() {
   cat <<'EOF'
-usage: run [--json] [--tree] [--known FILE] [--against REFERENCE] ADAPTER [PATH...]
+usage: run [--json] [--tree] [--full] [--known FILE] [--against REFERENCE] ADAPTER [PATH...]
 Runs the cases under PATH (default: lang parse nar drv flake wire) through ADAPTER
 and compares its answers with the expected ones.
 compares its answers with the expected ones.
@@ -17,17 +17,20 @@ compares its answers with the expected ones.
   --known FILE         the cases (one path a line, # comments) this
                        implementation fails on purpose: their failure is
                        counted as known, and their passing as a failure
+  --full               print the whole expected and given answer of a failure,
+                       not the first 300 characters
   --json               one JSON object per failure, then a summary
 
 Exit 0: every case passed or was skipped; 1: a case failed; 2: bad usage.
 EOF
 }
 
-json=0 tree=0 against="" known=""
+json=0 tree=0 full=0 against="" known=""
 while [[ $# -gt 0 && $1 == -* ]]; do
   case $1 in
     --json) json=1 ;;
     --tree) tree=1 ;;
+    --full) full=1 ;;
     --against) against=$2; shift ;;
     --known) known=$(realpath "$2"); shift ;;
     -h|--help) usage; exit 0 ;;
@@ -72,7 +75,9 @@ report() { # status case want got
   if [[ $json == 1 ]]; then
     printf '{"status":"%s","case":"%s","want":"%s","got":"%s"}\n' "$status" "$(esc "$2")" "$(esc "$3")" "$(esc "$4")"
   elif [[ $status == fail ]]; then
-    printf 'FAIL %s\n  want: %s\n  got:  %s\n' "$2" "${3:0:300}" "${4:0:300}"
+    local want=$3 got=$4
+    [[ $full == 1 ]] || want=${want:0:300} got=${got:0:300}
+    printf 'FAIL %s\n  want: %s\n  got:  %s\n' "$2" "$want" "$got"
   else
     printf 'SKIP %s\n' "$2"
   fi

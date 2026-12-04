@@ -42,6 +42,7 @@ From a checkout, `./run` works the same and only needs bash and coreutils.
 | `--tree` | also compare the parse tree |
 | `--known FILE` | tests that are expected to fail, one path per line. A listed test that passes is reported as a failure, so the list stays up to date |
 | `--against REFERENCE` | compare with another adapter instead of the `.exp` files |
+| `--full` | print the whole expected and given answer of a failure, not the first 300 characters |
 | `--json` | print each failure or skip as JSON, followed by a summary |
 
 The exit code is 0 if all tests passed, 1 if any failed and 2 on usage

@@ -7,7 +7,8 @@ or `fail-NAME/`, which must fail.
 No case needs a network. A case with a `setup` makes its inputs when it
 runs: Git repositories, archives and a registry (`lib.sh`). A case without
 one has only relative inputs, so its `flake.lock` has no `narHash` and is
-the same on every host. `make-locks` writes those locks with Nix 2.36.0;
+the same on every host. A `setup` can write the path of the copy into a
+`flake.lock` (`okay-locked-*`). `make-locks` writes those locks with Nix 2.36.0;
 `./expect` writes each `.exp`.
 
 ## The feature map
@@ -22,7 +23,9 @@ column is a feature this suite cannot test yet.
 | `self`: `_type`, `outPath`, `sourceInfo`, `inputs`, `outputs` | `flake` | `okay-self` |
 | `outputs` with `...`, `@args`, or one plain argument | `flake` | `okay-outputs-ellipsis`, `okay-outputs-plain-argument` |
 | An input as an attribute set (`type`, `path`) | `flake` | `okay-input-attrs` |
+| An input with `type` and `url`: `url` is an attribute, not a flake reference; a path as the `url` of `git`; an empty `dir` is left out | `flake`, `flake-lock` | `okay-locked-input-typed`, `okay-lock-input-typed`, `okay-lock-empty-dir` |
 | `flake = false` | `flake`, `flake-lock` | `okay-non-flake-relative`, `okay-lock-flake-false`, `okay-lock-file` |
+| `flake = false` and a URL: an archive extension gives `tarball`, any other name gives `file`; the extension is case-sensitive | `flake`, `flake-lock` | `okay-locked-file`, `okay-lock-file-extension` |
 | `description`, `nixConfig` are no outputs | `flake` | `okay-self`, `okay-nix-config` |
 | `flake.nix` is checked: an attribute set that is written as one, only known attributes, `outputs` a function, a `description` string, literal input attributes | `flake` | `fail-flake-not-an-attrset`, `fail-flake-let`, `fail-unknown-attribute`, `fail-no-outputs`, `fail-outputs-not-a-function`, `fail-description-not-a-string`, `fail-input-url-not-literal` |
 | **Selecting an output** | | |
@@ -38,6 +41,7 @@ column is a feature this suite cannot test yet.
 | `path`: relative (no hash) and absolute (`narHash`, `lastModified`) | `flake-lock` | `okay-lock-path-relative`, `okay-lock-path-absolute` |
 | `git`: the default branch, a branch, a tag, a `rev`; `ref`, `rev`, `revCount`, `lastModified` | `flake-lock` | `okay-lock-git`, `okay-lock-git-ref-rev` |
 | `git` with `dir` | `flake-lock` | `okay-lock-git-dir` |
+| `git` with `shallow`: no `revCount` | `flake-lock` | `okay-lock-git-shallow` |
 | A dirty `git` input is not locked | `flake-lock` | `fail-lock-git-dirty` |
 | `tarball` and `file` | `flake-lock` | `okay-lock-tarball`, `okay-lock-file` |
 | Inputs of inputs: a relative one, one from the registry | `flake-lock` | `okay-lock-transitive`, `okay-lock-transitive-registry` |
@@ -63,7 +67,7 @@ column is a feature this suite cannot test yet.
 | `github`, `gitlab`, `sourcehut`, `git+https`, `git+ssh`, `https` archives, `hg` | | No: they need a network |
 | An input whose own `flake.lock` names an absolute path (its locks are kept) | | No: the path of the copy is in the commit |
 | `nix flake update NAME`, `--recreate-lock-file`, `--no-registries` | | No |
-| Git submodules, `shallow`, `lfs`, `exportIgnore`, `verifyCommit`, `inputs.self` | | No |
+| Git submodules, `lfs`, `exportIgnore`, `verifyCommit`, `inputs.self` | | No |
 | The user and system registries, `nix registry pin` | | No: `HOME` is not writable |
 | `getFlake` and `fetchTree` in pure evaluation | | No: `eval` cannot read its file in pure mode |
 | `nix flake metadata`, `show`, `check`, `archive`, `prefetch`, `init`, `new`, `clone` | | No: their output is Nix's own format |

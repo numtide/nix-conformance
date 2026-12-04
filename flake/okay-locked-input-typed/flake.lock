@@ -1,0 +1,23 @@
+{
+  "nodes": {
+    "b": {
+      "locked": {
+        "lastModified": 1000000000,
+        "narHash": "sha256-6HIpqfH/O9ZNXQ+r1c8I54k8cIVOfQh+ZftxR8pAPCs=",
+        "type": "tarball",
+        "url": "file://@work@/b.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "file://@work@/b.tar.gz"
+      }
+    },
+    "root": {
+      "inputs": {
+        "b": "b"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

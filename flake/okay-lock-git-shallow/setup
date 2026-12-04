@@ -1,0 +1,6 @@
+. "$LIB"
+flake b "\"b\""
+repo b
+echo more > b/file
+commit b two
+sed -i "s|@work@|$PWD|" flake.nix
