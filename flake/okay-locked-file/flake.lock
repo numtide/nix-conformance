@@ -1,0 +1,23 @@
+{
+  "nodes": {
+    "b": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-RCJ37DJg+G+SI5m0zPshU3sGVDGrhCq/TeBVi/rLRVY=",
+        "type": "file",
+        "url": "file://@work@/b.txt"
+      },
+      "original": {
+        "type": "file",
+        "url": "file://@work@/b.txt"
+      }
+    },
+    "root": {
+      "inputs": {
+        "b": "b"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
